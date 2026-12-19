@@ -1,0 +1,20 @@
+{
+  "name": "대한민국 지원금·수당 통합 계산기 (KR Benefit & Allowance Lab)",
+  "short_name": "지원금 계산기",
+  "description": "2026년 기준 근로·자녀장려금, 실업급여, 출산·육아 수당, 국가장학금을 모의 계산하는 무료 웹앱. 오프라인에서도 동작합니다.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ko",
+  "dir": "ltr",
+  "theme_color": "#c2410c",
+  "background_color": "#fdf7f1",
+  "categories": ["finance", "utilities", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
