@@ -260,6 +260,8 @@
       erEitc: '근로장려금',
       erEitcRaw: '근로장려금 산정액 (감액 전)',
       erPropertyDed: '재산 감액 (50%)',
+      erPropertyLimit: '재산 기준 (2.4억 원 이상)',
+      earnedExcluded: '지급 제외',
       erLateDed: '기한 후 신청 감액 (5%)',
       erEitcFinal: '근로장려금 최종',
       erChildGroup: '자녀장려금',
@@ -687,6 +689,8 @@
       erEitc: 'Earned Income Tax Credit',
       erEitcRaw: 'EITC before reductions',
       erPropertyDed: 'Asset reduction (50%)',
+      erPropertyLimit: 'Asset test (₩240M or more)',
+      earnedExcluded: 'Excluded',
       erLateDed: 'Late filing reduction (5%)',
       erEitcFinal: 'EITC final',
       erChildGroup: 'Child Tax Credit',
@@ -1096,6 +1100,7 @@
     return formatWon(r);
   }
   function pctText(x) { return (Math.round(x * 10) / 10).toLocaleString(state.lang === 'ko' ? 'ko-KR' : 'en-US') + '%'; }
+  function daysText(n) { return state.lang === 'ko' ? (n + '일') : (n + ' days'); }
   function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
   function track(name, params) {
     try {
@@ -1238,9 +1243,12 @@
 
     $('earnedDeductValue').textContent = formatWon(totalDeduct);
     var dedParts = [];
-    if (prop === 'mid') { dedParts.push(t('earnedPropDedPart', { v: formatWon(propertyDeduct) })); }
-    if (prop === 'over') { dedParts.push(t('earnedStatusPropOver')); }
-    if (apply === 'late') { dedParts.push(t('earnedLateDedPart', { v: formatWon(lateDeduct) })); }
+    if (prop === 'over') {
+      dedParts.push(t('earnedStatusPropOver'));
+    } else {
+      if (prop === 'mid') { dedParts.push(t('earnedPropDedPart', { v: formatWon(propertyDeduct) })); }
+      if (apply === 'late' && lateDeduct > 0) { dedParts.push(t('earnedLateDedPart', { v: formatWon(lateDeduct) })); }
+    }
     $('earnedDeductSub').textContent = dedParts.length ? dedParts.join(' · ') : t('earnedNoDed');
 
     // ---- Breakdown rows ----
@@ -1255,13 +1263,14 @@
     bRows.push(row(t('erPhase'), t(phaseKey)));
     bRows.push(row(t('erEitcRaw'), formatWon(eitcRaw)));
     if (prop === 'mid') { bRows.push(row(t('erPropertyDed'), '−' + formatWon(propertyDeduct), { negative: true })); }
-    if (prop === 'over') { bRows.push(row(t('erPropertyDed'), t('earnedNotEligible'), { negative: true })); }
-    if (apply === 'late') { bRows.push(row(t('erLateDed'), '−' + formatWon(lateDeduct), { negative: true })); }
+    if (prop === 'over') { bRows.push(row(t('erPropertyLimit'), t('earnedExcluded'))); }
+    if (apply === 'late' && lateDeduct > 0) { bRows.push(row(t('erLateDed'), '−' + formatWon(lateDeduct), { negative: true })); }
     if (minRuleKey) { bRows.push(row(t('erPhase'), t(minRuleKey, { v: formatWon(eitcFinal) }))); }
     bRows.push(row(t('erEitcFinal'), formatWon(eitcFinal)));
     bRows.push({ group: t('erChildGroup') });
     bRows.push(row(t('erChildRaw'), formatWon(childRaw)));
-    bRows.push(row(t('erChildDed'), '−' + formatWon(Math.max(0, childRaw - childFinal)), { negative: childRaw - childFinal > 0 }));
+    var childDed = Math.max(0, childRaw - childFinal);
+    bRows.push(row(t('erChildDed'), childDed > 0 ? '−' + formatWon(childDed) : formatWon(0), { negative: childDed > 0 }));
     bRows.push(row(t('erChildFinal'), formatWon(childFinal)));
     bRows.push(row(t('erTotal'), formatWon(total), { total: true }));
     $('earnedDetail').innerHTML = breakdownHTML(t('earnedBreakdownTitle'), bRows);
@@ -1319,21 +1328,21 @@
     $('unempGaugeMax').textContent = formatWon(upper);
 
     $('unempTotal').textContent = formatWon(total);
-    $('unempTotalSub').textContent = formatWon(daily) + ' × ' + benefitDays + t('uDaysUnit');
-    $('unempDaysOut').textContent = benefitDays + ' ' + t('uDaysUnit');
+    $('unempTotalSub').textContent = formatWon(daily) + ' × ' + daysText(benefitDays);
+    $('unempDaysOut').textContent = daysText(benefitDays);
     $('unempDaysSub').textContent = t('uDaysSub', { age: t(age === 'over' ? 'ageOver50' : 'ageUnder50'), period: t(pObj.key) });
     $('unempMonth').textContent = formatWon(month);
     $('unempAvg').textContent = formatWon(avg);
 
     var bRows = [
       row(t('urTotal3'), formatWon(total3)),
-      row(t('urDays'), days + ' ' + t('uDaysUnit')),
+      row(t('urDays'), daysText(days)),
       row(t('urAvg'), formatWon(avg)),
-      row(t('urRaw'), formatWon(raw)),
+      row(t('urRaw'), formatWon(Math.floor(raw))),
       row(t('urLower', { h: hours }), formatWon(lower)),
       row(t('urUpper'), formatWon(upper)),
       row(t('urDaily'), formatWon(daily)),
-      row(t('urCount'), benefitDays + ' ' + t('uDaysUnit')),
+      row(t('urCount'), daysText(benefitDays)),
       row(t('urMonth'), formatWon(month)),
       row(t('urTotal'), formatWon(total), { total: true })
     ];
@@ -1344,7 +1353,7 @@
     for (var j = 0; j < UNEMP.periods.length; j++) {
       var p = UNEMP.periods[j];
       var curRow = p.id === period;
-      th += '<tr' + (curRow ? ' class="is-current"' : '') + '><td>' + t(p.key) + '</td><td class="num' + (curRow && age === 'under' ? ' is-current' : '') + '">' + p.days[0] + t('uDaysUnit') + '</td><td class="num' + (curRow && age === 'over' ? ' is-current' : '') + '">' + p.days[1] + t('uDaysUnit') + '</td></tr>';
+      th += '<tr' + (curRow ? ' class="is-current"' : '') + '><td>' + t(p.key) + '</td><td class="num' + (curRow && age === 'under' ? ' is-current' : '') + '">' + daysText(p.days[0]) + '</td><td class="num' + (curRow && age === 'over' ? ' is-current' : '') + '">' + daysText(p.days[1]) + '</td></tr>';
     }
     th += '</tbody>';
     $('unempDaysTable').innerHTML = th;
@@ -1355,14 +1364,14 @@
       inputs: [
         plainRow(t('unempModeLabel'), t(mode === 'monthly' ? 'modeMonthly' : 'modeTotal')),
         plainRow(t(mode === 'monthly' ? 'unempAmountLabelMonthly' : 'unempAmountLabelTotal'), formatWon(inputAmt)),
-        plainRow(t('unempDaysLabel'), days + ' ' + t('uDaysUnit')),
+        plainRow(t('unempDaysLabel'), daysText(days)),
         plainRow(t('unempHoursLabel'), hours + (state.lang === 'ko' ? '시간' : 'h')),
         plainRow(t('unempAgeLabel'), t(age === 'over' ? 'ageOver50' : 'ageUnder50')),
         plainRow(t('unempPeriodLabel'), t(pObj.key))
       ],
       rows: [
         plainRow(t('urDaily'), formatWon(daily) + ' (' + t(badgeKey) + ')'),
-        plainRow(t('unempMetricDays'), benefitDays + ' ' + t('uDaysUnit')),
+        plainRow(t('unempMetricDays'), daysText(benefitDays)),
         plainRow(t('urMonth'), formatWon(month)),
         plainRow(t('urTotal'), formatWon(total))
       ]
