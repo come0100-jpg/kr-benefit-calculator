@@ -1,0 +1,28 @@
+GA4 measurement ID: G-DNGVSZ3SN9 (stream: https://come0100-jpg.github.io)
+Live verification — 2026-12-19 KST, Chrome remote browser
+
+Wire (/g/collect requests observed via performance resource entries):
+- en=page_view
+- en=benefit_calculate | ep.tab=scholarship | epn.amount=6000000   (default scholarship calc)
+- en=benefit_calculate | ep.tab=scholarship | epn.amount=3000000   (tuition 3,000,000)
+- en=benefit_calculate | ep.tab=earned | epn.amount=2900000        (earned default: 1,900,000 + 1,000,000)
+- en=copy_summary | ep.tab=scholarship
+- en=affiliate_click | ep.item=document-organizer
+- en=gumroad_click | ep.item=store
+- en=click (GA4 enhanced measurement, outbound click)
+
+dataLayer events observed:
+- benefit_calculate {tab:"earned", amount:2900000}
+- tab_switch {tab:"scholarship"}
+- tab_switch {tab:"unemployment"}
+- benefit_calculate {tab:"unemployment", amount:68100}
+- copy_summary {tab:"scholarship"}
+- affiliate_click {item:"document-organizer", network:"aliexpress"}
+- gumroad_click {item:"store"}
+
+Registered events in app.js: benefit_calculate, tab_switch, affiliate_click, gumroad_click, copy_summary,
+print_summary, official_click, filter_change, lang_switch.
+
+Affiliate outbound click actually landed on:
+https://ko.aliexpress.com/item/1005010490926305.html?...aff_fsk=_c3CFk7Ol...&sk=_c3CFk7Ol...
+Gumroad store link opened: https://comealive8.gumroad.com/ (title 안종민)

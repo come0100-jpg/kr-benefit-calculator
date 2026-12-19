@@ -1,0 +1,24 @@
+PWA live check — 2026-12-19 (Asia/Seoul), Chrome remote browser
+URL: https://come0100-jpg.github.io/kr-benefit-calculator/?lang=en&v=20261219b
+
+- manifest.webmanifest: HTTP 200, content-type application/manifest+json
+  name: 대한민국 지원금·수당 통합 계산기 (KR Benefit & Allowance Lab)
+  short_name: 지원금 계산기 / display: standalone / start_url: ./ / scope: ./
+  theme_color: #c2410c / background_color: #fdf7f1 / icons: 3 entries (192 any, 512 any, 512 maskable)
+- icon-192.png: HTTP 200 image/png, 192×192 PNG
+- icon-512.png: HTTP 200 image/png, 512×512 PNG
+- navigator.serviceWorker.getRegistration():
+    scope: https://come0100-jpg.github.io/kr-benefit-calculator/
+    active.state: activated / installing: null / waiting: null
+- navigator.serviceWorker.controller.state: activated
+- caches.keys(): ["krb-v2"]
+- cached app shell (7 URLs):
+    /kr-benefit-calculator/
+    /kr-benefit-calculator/index.html
+    /kr-benefit-calculator/style.css?v=20261219b
+    /kr-benefit-calculator/app.js?v=20261219b
+    /kr-benefit-calculator/manifest.webmanifest
+    /kr-benefit-calculator/icon-192.png
+    /kr-benefit-calculator/icon-512.png
+- window error / unhandledrejection / console.error captured across tab switch (05), input change, language switch: 0
+- 390px (iframe check: scrollWidth = clientWidth = 375; no element extends past viewport): KO, EN both pass
